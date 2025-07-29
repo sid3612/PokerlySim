@@ -8,6 +8,7 @@ import { VotingCards } from "@/components/voting-cards";
 import { Participants } from "@/components/participants";
 import { ResultsModal } from "@/components/results-modal";
 import { RoomSettingsModal } from "@/components/room-settings-modal";
+import { JoinRoomModal } from "@/components/join-room-modal";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { Settings } from "lucide-react";
 import type { RoomState } from "@shared/schema";
@@ -18,13 +19,17 @@ export default function RoomPage() {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showJoinModal, setShowJoinModal] = useState(false);
 
-  // Get participant info from localStorage
+  // Get participant info from localStorage or show join modal
   useEffect(() => {
     if (roomId) {
       const participantData = localStorage.getItem(`participant_${roomId}`);
       if (participantData) {
         setParticipant(JSON.parse(participantData));
+      } else {
+        // Show join modal if no participant data exists
+        setShowJoinModal(true);
       }
     }
   }, [roomId]);
@@ -104,6 +109,37 @@ export default function RoomPage() {
     return (
       <div className="min-h-screen gradient-bg flex items-center justify-center">
         <div className="text-white text-lg">Комната не найдена</div>
+      </div>
+    );
+  }
+
+  // Show join modal if user hasn't joined yet
+  if (showJoinModal) {
+    return (
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
+        <div className="text-white text-xl mb-4">Присоединение к комнате...</div>
+        <JoinRoomModal
+          roomId={roomId!}
+          roomName={currentRoomState.room.name}
+          isOpen={showJoinModal}
+          onSuccess={(newParticipant) => {
+            setParticipant(newParticipant);
+            setShowJoinModal(false);
+          }}
+          onError={() => {
+            // Redirect to landing page if join fails or cancelled
+            window.location.href = "/";
+          }}
+        />
+      </div>
+    );
+  }
+
+  // Don't show room interface if user hasn't joined
+  if (!participant) {
+    return (
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
+        <div className="text-white text-xl">Загрузка...</div>
       </div>
     );
   }
@@ -214,6 +250,8 @@ export default function RoomPage() {
             canEdit={participant?.isFacilitator}
           />
         )}
+
+
 
         {/* Connection Status */}
         {!isConnected && (
