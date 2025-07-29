@@ -24,7 +24,7 @@ The application follows a full-stack architecture with a clear separation betwee
 - **Language**: TypeScript with ES modules
 - **Database**: PostgreSQL with Drizzle ORM
 - **Real-time**: WebSocket server for live room updates
-- **Storage**: In-memory storage with interface for future database integration
+- **Storage**: PostgreSQL database with Drizzle ORM for persistent data storage
 
 ## Key Components
 

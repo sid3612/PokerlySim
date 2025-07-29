@@ -1,4 +1,6 @@
-import { type Room, type InsertRoom, type Participant, type InsertParticipant, type Vote, type InsertVote } from "@shared/schema";
+import { type Room, type InsertRoom, type Participant, type InsertParticipant, type Vote, type InsertVote, rooms, participants, votes } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -20,99 +22,79 @@ export interface IStorage {
   removeVotesByRoomAndRound(roomId: string, round: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private rooms: Map<string, Room>;
-  private participants: Map<string, Participant>;
-  private votes: Map<string, Vote>;
-
-  constructor() {
-    this.rooms = new Map();
-    this.participants = new Map();
-    this.votes = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async createRoom(insertRoom: InsertRoom): Promise<Room> {
-    const room: Room = {
-      ...insertRoom,
-      createdAt: new Date(),
-    };
-    this.rooms.set(room.id, room);
+    const [room] = await db
+      .insert(rooms)
+      .values(insertRoom)
+      .returning();
     return room;
   }
 
   async getRoom(id: string): Promise<Room | undefined> {
-    return this.rooms.get(id);
+    const [room] = await db.select().from(rooms).where(eq(rooms.id, id));
+    return room || undefined;
   }
 
   async updateRoom(id: string, updates: Partial<Room>): Promise<Room | undefined> {
-    const room = this.rooms.get(id);
-    if (!room) return undefined;
-    
-    const updatedRoom = { ...room, ...updates };
-    this.rooms.set(id, updatedRoom);
-    return updatedRoom;
+    const [room] = await db
+      .update(rooms)
+      .set(updates)
+      .where(eq(rooms.id, id))
+      .returning();
+    return room || undefined;
   }
 
   async createParticipant(insertParticipant: InsertParticipant): Promise<Participant> {
-    const id = randomUUID();
-    const participant: Participant = {
-      ...insertParticipant,
-      id,
-      joinedAt: new Date(),
-    };
-    this.participants.set(id, participant);
+    const [participant] = await db
+      .insert(participants)
+      .values(insertParticipant)
+      .returning();
     return participant;
   }
 
   async getParticipantsByRoom(roomId: string): Promise<Participant[]> {
-    return Array.from(this.participants.values()).filter(
-      (participant) => participant.roomId === roomId
-    );
+    return await db.select().from(participants).where(eq(participants.roomId, roomId));
   }
 
   async getParticipant(id: string): Promise<Participant | undefined> {
-    return this.participants.get(id);
+    const [participant] = await db.select().from(participants).where(eq(participants.id, id));
+    return participant || undefined;
   }
 
   async updateParticipant(id: string, updates: Partial<Participant>): Promise<Participant | undefined> {
-    const participant = this.participants.get(id);
-    if (!participant) return undefined;
-    
-    const updatedParticipant = { ...participant, ...updates };
-    this.participants.set(id, updatedParticipant);
-    return updatedParticipant;
+    const [participant] = await db
+      .update(participants)
+      .set(updates)
+      .where(eq(participants.id, id))
+      .returning();
+    return participant || undefined;
   }
 
   async removeParticipant(id: string): Promise<void> {
-    this.participants.delete(id);
+    await db.delete(participants).where(eq(participants.id, id));
   }
 
   async createVote(insertVote: InsertVote): Promise<Vote> {
-    const id = randomUUID();
-    const vote: Vote = {
-      ...insertVote,
-      id,
-      createdAt: new Date(),
-    };
-    this.votes.set(id, vote);
+    const [vote] = await db
+      .insert(votes)
+      .values(insertVote)
+      .returning();
     return vote;
   }
 
   async getVotesByRoomAndRound(roomId: string, round: number): Promise<Vote[]> {
-    return Array.from(this.votes.values()).filter(
-      (vote) => vote.roomId === roomId && vote.round === round
-    );
+    return await db
+      .select()
+      .from(votes)
+      .where(and(eq(votes.roomId, roomId), eq(votes.round, round)));
   }
 
   async removeVotesByRoomAndRound(roomId: string, round: number): Promise<void> {
-    const votesToRemove = Array.from(this.votes.entries()).filter(
-      ([_, vote]) => vote.roomId === roomId && vote.round === round
-    );
-    
-    for (const [id] of votesToRemove) {
-      this.votes.delete(id);
-    }
+    await db
+      .delete(votes)
+      .where(and(eq(votes.roomId, roomId), eq(votes.round, round)));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
