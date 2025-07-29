@@ -24,11 +24,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const connections = roomConnections.get(roomId);
     if (connections) {
       const messageStr = JSON.stringify(message);
+      console.log(`Broadcasting to room ${roomId}: ${connections.size} connections`);
       connections.forEach((ws) => {
         if (ws.readyState === WebSocket.OPEN) {
-          ws.send(messageStr);
+          try {
+            ws.send(messageStr);
+          } catch (error) {
+            console.error('Error sending WebSocket message:', error);
+          }
+        } else {
+          console.log('Removing closed connection from room', roomId);
+          connections.delete(ws);
         }
       });
+    } else {
+      console.log(`No connections found for room ${roomId}`);
     }
   }
 
@@ -81,12 +91,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // WebSocket connection handler
   wss.on('connection', (ws: ExtendedWebSocket) => {
+    console.log('New WebSocket connection established');
+    
     ws.on('message', async (data) => {
       try {
         const message = wsMessageSchema.parse(JSON.parse(data.toString()));
+        console.log('WebSocket message received:', message);
 
         switch (message.type) {
           case 'join_room':
+            console.log(`User ${message.participantId} joining room ${message.roomId}`);
             ws.roomId = message.roomId;
             ws.participantId = message.participantId;
             
@@ -94,6 +108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               roomConnections.set(message.roomId, new Set());
             }
             roomConnections.get(message.roomId)!.add(ws);
+            console.log(`Room ${message.roomId} now has ${roomConnections.get(message.roomId)!.size} connections`);
 
             // Update participant online status
             await storage.updateParticipant(message.participantId, { isOnline: true });
@@ -101,6 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Broadcast updated room state
             const roomState = await getRoomState(message.roomId);
             if (roomState) {
+              console.log(`Broadcasting room state to ${roomConnections.get(message.roomId)!.size} connections`);
               broadcastToRoom(message.roomId, { type: 'room_state', data: roomState });
             }
             break;
