@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Copy, Users, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -65,18 +64,21 @@ export function RoomSettingsModal({ room, participants, isOpen, onClose, canEdit
           {/* Room Info */}
           <div className="space-y-4">
             <div>
-              <Label htmlFor="room-name">Название комнаты</Label>
+              <label htmlFor="room-name" className="block text-sm font-medium text-gray-700 mb-1">
+                Название комнаты
+              </label>
               <Input
                 id="room-name"
                 value={room.name}
                 disabled={!canEdit}
-                className="mt-1"
               />
             </div>
 
             <div>
-              <Label htmlFor="room-id">ID комнаты</Label>
-              <div className="flex gap-2 mt-1">
+              <label htmlFor="room-id" className="block text-sm font-medium text-gray-700 mb-1">
+                ID комнаты
+              </label>
+              <div className="flex gap-2">
                 <Input
                   id="room-id"
                   value={room.id}
@@ -95,9 +97,11 @@ export function RoomSettingsModal({ room, participants, isOpen, onClose, canEdit
             </div>
 
             <div>
-              <Label htmlFor="voting-preset">Пресет голосования</Label>
+              <label htmlFor="voting-preset" className="block text-sm font-medium text-gray-700 mb-1">
+                Пресет голосования
+              </label>
               <Select value={room.votingPreset} disabled={!canEdit}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,7 +117,7 @@ export function RoomSettingsModal({ room, participants, isOpen, onClose, canEdit
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Users className="w-4 h-4" />
-              <Label>Участники ({participants.length})</Label>
+              <span className="text-sm font-medium text-gray-700">Участники ({participants.length})</span>
             </div>
             <div className="space-y-2 max-h-32 overflow-y-auto">
               {participants.map((participant) => (

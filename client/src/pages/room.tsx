@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { VotingCards } from "@/components/voting-cards";
 import { Participants } from "@/components/participants";
 import { ResultsModal } from "@/components/results-modal";
+import { RoomSettingsModal } from "@/components/room-settings-modal";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { Settings } from "lucide-react";
 import type { RoomState } from "@shared/schema";
@@ -16,6 +17,7 @@ export default function RoomPage() {
   const [participant, setParticipant] = useState<any>(null);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   // Get participant info from localStorage
   useEffect(() => {
@@ -129,6 +131,7 @@ export default function RoomPage() {
               variant="ghost"
               size="sm"
               className="text-white hover:text-gray-200"
+              onClick={() => setShowSettings(true)}
             >
               <Settings className="w-4 h-4 mr-2" />
               Настройки комнаты
@@ -197,6 +200,17 @@ export default function RoomPage() {
             onClose={() => setShowResults(false)}
             onNewRound={handleStartNewRound}
             canStartNewRound={participant?.isFacilitator}
+          />
+        )}
+
+        {/* Room Settings Modal */}
+        {showSettings && (
+          <RoomSettingsModal
+            room={room}
+            participants={onlineParticipants}
+            isOpen={showSettings}
+            onClose={() => setShowSettings(false)}
+            canEdit={participant?.isFacilitator}
           />
         )}
 
