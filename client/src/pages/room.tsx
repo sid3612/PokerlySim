@@ -82,12 +82,8 @@ export default function RoomPage() {
     }
   };
 
-  // Show results when voting is complete
-  useEffect(() => {
-    if (currentRoomState && !currentRoomState.room.votingInProgress && currentRoomState.results) {
-      setShowResults(true);
-    }
-  }, [currentRoomState]);
+  // Don't automatically show results when voting completes
+  // Only show results when facilitator clicks "Show Results" button
 
   if (isLoading) {
     return (
@@ -166,7 +162,7 @@ export default function RoomPage() {
             <Button
               onClick={handleShowResults}
               className="bg-white text-purple-primary hover:bg-gray-50"
-              disabled={room.votingInProgress}
+              disabled={!room.votingInProgress || votes.length === 0}
             >
               Показать результаты
             </Button>

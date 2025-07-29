@@ -157,10 +157,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const onlineParticipants = participants.filter(p => p.isOnline);
               const votes = await storage.getVotesByRoomAndRound(message.roomId, room.currentRound);
 
-              if (votes.length === onlineParticipants.length) {
-                // All participants have voted, stop voting
-                await storage.updateRoom(message.roomId, { votingInProgress: false });
-              }
+              // Don't automatically stop voting when all participants have voted
+              // Wait for facilitator to show results
 
               // Broadcast updated room state
               const votingRoomState = await getRoomState(message.roomId);
