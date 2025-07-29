@@ -169,9 +169,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             break;
 
           case 'show_results':
+            console.log('Show results request for room:', message.roomId);
             await storage.updateRoom(message.roomId, { votingInProgress: false });
             
             const resultsRoomState = await getRoomState(message.roomId);
+            console.log('Results room state:', resultsRoomState);
             if (resultsRoomState) {
               broadcastToRoom(message.roomId, { type: 'room_state', data: resultsRoomState });
             }

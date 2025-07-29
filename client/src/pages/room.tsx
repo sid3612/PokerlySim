@@ -53,6 +53,7 @@ export default function RoomPage() {
   const handleShowResults = () => {
     if (!participant?.isFacilitator) return;
     
+    console.log("Showing results - current state:", currentRoomState);
     sendMessage({
       type: "show_results",
       roomId: roomId!,
@@ -82,8 +83,12 @@ export default function RoomPage() {
     }
   };
 
-  // Don't automatically show results when voting completes
-  // Only show results when facilitator clicks "Show Results" button
+  // Show results when they become available (after facilitator clicks "Show Results")
+  useEffect(() => {
+    if (currentRoomState && !currentRoomState.room.votingInProgress && currentRoomState.results) {
+      setShowResults(true);
+    }
+  }, [currentRoomState]);
 
   if (isLoading) {
     return (
