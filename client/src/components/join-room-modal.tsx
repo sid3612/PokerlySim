@@ -64,7 +64,7 @@ export function JoinRoomModal({ roomId, roomName, isOpen, onSuccess, onError }: 
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogContent className="max-w-md mx-4 w-full">
+      <DialogContent className="max-w-md mx-4 w-full max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="w-5 h-5" />
@@ -92,22 +92,22 @@ export function JoinRoomModal({ roomId, roomName, isOpen, onSuccess, onError }: 
             />
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-3">
+            <Button
+              type="submit"
+              disabled={joinRoomMutation.isPending || !participantName.trim()}
+              className="w-full bg-purple-primary hover:bg-purple-600 text-white"
+            >
+              {joinRoomMutation.isPending ? "Присоединение..." : "Присоединиться"}
+            </Button>
             <Button
               type="button"
               variant="outline"
               onClick={onError}
               disabled={joinRoomMutation.isPending}
-              className="flex-1"
+              className="w-full"
             >
               Отмена
-            </Button>
-            <Button
-              type="submit"
-              disabled={joinRoomMutation.isPending || !participantName.trim()}
-              className="flex-1 bg-purple-primary hover:bg-purple-600"
-            >
-              {joinRoomMutation.isPending ? "Присоединение..." : "Присоединиться"}
             </Button>
           </div>
         </form>
