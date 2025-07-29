@@ -18,7 +18,7 @@ interface ResultsModalProps {
 export function ResultsModal({ results, onClose, onNewRound, canStartNewRound }: ResultsModalProps) {
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md mx-4 w-full max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center">Результаты голосования</DialogTitle>
         </DialogHeader>

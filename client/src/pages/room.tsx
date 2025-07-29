@@ -116,25 +116,26 @@ export default function RoomPage() {
     <div className="min-h-screen gradient-bg">
       <div className="container mx-auto px-4 py-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-4">
-            <Logo className="text-4xl" />
-            <div className="bg-white/20 rounded-lg px-3 py-1">
-              <span className="text-white text-sm">{room.name}</span>
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div className="flex items-center space-x-2 md:space-x-4">
+            <Logo className="text-2xl md:text-4xl" />
+            <div className="bg-white/20 rounded-lg px-2 py-1 md:px-3">
+              <span className="text-white text-xs md:text-sm">{room.name}</span>
             </div>
           </div>
-          <div className="flex items-center space-x-4">
-            <div className="text-white text-sm">
+          <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
+            <div className="text-white text-xs md:text-sm">
               Room ID: {room.id}
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="text-white hover:text-gray-200"
+              className="text-white hover:text-gray-200 self-start md:self-auto"
               onClick={() => setShowSettings(true)}
             >
               <Settings className="w-4 h-4 mr-2" />
-              Настройки комнаты
+              <span className="hidden sm:inline">Настройки комнаты</span>
+              <span className="sm:hidden">Настройки</span>
             </Button>
           </div>
         </div>
@@ -165,11 +166,11 @@ export default function RoomPage() {
         />
 
         {/* Action Buttons */}
-        <div className="flex justify-center space-x-4 mb-8">
+        <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4 mb-8 px-4">
           {participant?.isFacilitator && (
             <Button
               onClick={handleShowResults}
-              className="bg-white text-purple-primary hover:bg-gray-50"
+              className="bg-white text-purple-primary hover:bg-gray-50 w-full sm:w-auto"
               disabled={!room.votingInProgress || votes.length === 0}
             >
               Показать результаты
@@ -178,11 +179,11 @@ export default function RoomPage() {
           <Button
             onClick={handleRevote}
             variant="secondary"
-            className="bg-white/20 text-white hover:bg-white/30"
+            className="bg-white/20 text-white hover:bg-white/30 w-full sm:w-auto"
             disabled={room.votingInProgress}
           >
             ♻️ Переголосовать
-            </Button>
+          </Button>
         </div>
 
         {/* Participants */}

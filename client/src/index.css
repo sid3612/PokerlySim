@@ -114,3 +114,43 @@
   font-weight: 600;
   font-size: 14px;
 }
+
+/* Mobile responsive modal fixes */
+@media (max-width: 768px) {
+  [data-radix-dialog-content] {
+    width: calc(100vw - 2rem) !important;
+    max-width: calc(100vw - 2rem) !important;
+    max-height: 90vh !important;
+    margin: 1rem !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  
+  [data-radix-dialog-overlay] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 50 !important;
+  }
+  
+  /* Prevent body scroll when modal is open */
+  body:has([data-radix-dialog-content]) {
+    overflow: hidden !important;
+  }
+  
+  /* Ensure modal content scrolls properly */
+  [data-radix-dialog-content] > div {
+    max-height: calc(90vh - 4rem);
+    overflow-y: auto;
+  }
+}
+
+/* Responsive voting cards for mobile */
+@media (max-width: 640px) {
+  .voting-card {
+    width: 3rem !important;
+    height: 4rem !important;
+    font-size: 1rem !important;
+  }
+}
